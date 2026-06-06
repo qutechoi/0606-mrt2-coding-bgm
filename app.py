@@ -27,6 +27,9 @@ MODEL_NAME = os.environ.get("MRT2_MODEL", "mrt2_small")
 DURATION_SECONDS = float(os.environ.get("MRT2_DURATION", "10.0"))
 COMMAND_TIMEOUT_SECONDS = int(os.environ.get("MRT2_TIMEOUT", "900"))
 
+MIN_DURATION_SECONDS = 5.0
+MAX_DURATION_SECONDS = float(os.environ.get("MRT2_MAX_DURATION", "120"))
+
 MAX_BODY_BYTES = 64 * 1024  # /api/generate 요청 본문 상한 (Content-Length 신뢰 방지)
 OUTPUT_TAIL_CHARS = 6000  # 응답에 싣는 CLI 출력 꼬리 길이
 SLUG_MAX_LEN = 42  # 생성 파일명 slug 최대 길이
@@ -74,6 +77,21 @@ def validate_prompt(raw: Any) -> tuple[str | None, str]:
     return prompt, ""
 
 
+def validate_duration(raw: Any) -> tuple[float | None, str]:
+    """요청 페이로드의 duration(초)을 검증한다. 생략 시 서버 기본값을 쓴다."""
+    if raw is None:
+        return DURATION_SECONDS, ""
+    # bool은 int의 서브클래스라 명시적으로 먼저 거른다 (true → 1.0초 방지)
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return None, "duration must be a number (seconds)"
+    duration = float(raw)
+    if not (MIN_DURATION_SECONDS <= duration <= MAX_DURATION_SECONDS):
+        return None, (
+            f"duration must be between {MIN_DURATION_SECONDS:g} and {MAX_DURATION_SECONDS:g} seconds"
+        )
+    return duration, ""
+
+
 def newest_audio_file(search_dir: pathlib.Path, since: float) -> pathlib.Path | None:
     if not search_dir.exists():
         return None
@@ -116,6 +134,8 @@ class Handler(SimpleHTTPRequestHandler):
                 "mrtBin": mrt_bin,
                 "model": MODEL_NAME,
                 "durationSeconds": DURATION_SECONDS,
+                "minDurationSeconds": MIN_DURATION_SECONDS,
+                "maxDurationSeconds": MAX_DURATION_SECONDS,
                 "magentaHome": str(magenta_home(env)),
                 "samples": SAMPLE_PROMPTS,
             }
@@ -162,6 +182,11 @@ class Handler(SimpleHTTPRequestHandler):
             json_response(self, 400, {"error": prompt_error})
             return
 
+        duration, duration_error = validate_duration(payload.get("duration"))
+        if duration is None:
+            json_response(self, 400, {"error": duration_error})
+            return
+
         mrt_bin = find_cli()
         if not mrt_bin:
             json_response(self, 503, {
@@ -175,11 +200,11 @@ class Handler(SimpleHTTPRequestHandler):
             json_response(self, 409, {"error": "another generation is already in progress"})
             return
         try:
-            self._run_generation(prompt, mrt_bin)
+            self._run_generation(prompt, mrt_bin, duration)
         finally:
             GENERATION_LOCK.release()
 
-    def _run_generation(self, prompt: str, mrt_bin: str) -> None:
+    def _run_generation(self, prompt: str, mrt_bin: str, duration: float) -> None:
         env = os.environ.copy()
         env.setdefault("PYTHONUNBUFFERED", "1")
         output_dir = magenta_home(env) / "outputs"
@@ -190,7 +215,7 @@ class Handler(SimpleHTTPRequestHandler):
             "mlx",
             "generate",
             "--prompt", prompt,
-            "--duration", str(DURATION_SECONDS),
+            "--duration", str(duration),
             "--model", MODEL_NAME,
         ]
 
@@ -236,7 +261,7 @@ class Handler(SimpleHTTPRequestHandler):
             "ok": True,
             "prompt": prompt,
             "model": MODEL_NAME,
-            "durationSeconds": DURATION_SECONDS,
+            "durationSeconds": duration,
             "audioUrl": f"/generated/{dest.name}",
             "fileName": dest.name,
             "command": " ".join(cmd),

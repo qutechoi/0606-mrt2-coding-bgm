@@ -1,17 +1,18 @@
 # 0606 MRT2 Coding BGM Studio
 
-프롬프트를 입력하면 Google Magenta RealTime 2의 `mrt2_small` 모델로 **10초짜리 코딩 BGM 루프**를 생성하고, 브라우저에서 바로 재생/저장하는 로컬 웹앱입니다.
+프롬프트를 입력하면 Google Magenta RealTime 2의 `mrt2_small` 모델로 **코딩 BGM 루프**를 생성하고, 브라우저에서 바로 재생/저장하는 로컬 웹앱입니다.
 
 - 원본 프로젝트: https://github.com/magenta/magenta-realtime
 - 모델: https://huggingface.co/google/magenta-realtime-2
 - 기본 모델: `mrt2_small` 
-- 기본 길이: 10초
+- 길이: 10/20/30/60초 선택 (기본 10초, API로는 5–120초)
 
 ## 기능
 
 - 프롬프트 입력 UI
 - 샘플 프롬프트 3개
-- `mrt mlx generate --model mrt2_small --duration 10` 안전 래핑
+- 생성 길이 선택 (10/20/30/60초, 요청별 `duration` 지정 가능)
+- `mrt mlx generate --model mrt2_small --duration <초>` 안전 래핑
 - 생성된 오디오 자동 탐색 후 `generated/`로 복사
 - 브라우저 재생, loop 재생, 다운로드
 - `/api/status`로 `mrt` CLI 연결 상태 확인
@@ -85,7 +86,8 @@ minimal upbeat electronic loop for morning coding sprint
 - `MRT2_HOST`: 기본 `127.0.0.1`
 - `MRT2_PORT`: 기본 `8765`
 - `MRT2_MODEL`: 기본 `mrt2_small`
-- `MRT2_DURATION`: 기본 `10.0`
+- `MRT2_DURATION`: 기본 생성 길이(초), 기본 `10.0` — 요청의 `duration`이 우선
+- `MRT2_MAX_DURATION`: 요청당 허용 최대 길이(초), 기본 `120` (최소는 5초 고정)
 - `MRT2_TIMEOUT`: 기본 `900`
 - `MRT2_MRT_BIN`: `mrt` 실행 파일 경로를 직접 지정
 - `MAGENTA_HOME`: Magenta 모델/출력 루트
@@ -109,15 +111,17 @@ curl http://127.0.0.1:8765/api/status
 ```bash
 curl -X POST http://127.0.0.1:8765/api/generate \
   -H 'Content-Type: application/json' \
-  -d '{"prompt":"lofi coding beat with soft piano"}'
+  -d '{"prompt":"lofi coding beat with soft piano", "duration": 30}'
 ```
 
+`duration`(초)은 선택 항목입니다. 생략하면 `MRT2_DURATION`(기본 10초)을 쓰고,
+숫자가 아니거나 5–`MRT2_MAX_DURATION` 범위를 벗어나면 400으로 거절합니다.
 응답의 `audioUrl`을 브라우저나 `curl -O`로 받을 수 있습니다.
 
 | 코드 | 의미 |
 |------|------|
 | 200 | 생성 성공 |
-| 400 | 잘못된 JSON / 프롬프트 (비문자열, `-` 시작, 개행, 비허용 문자, 241자 이상) |
+| 400 | 잘못된 JSON / 프롬프트 (비문자열, `-` 시작, 개행, 비허용 문자, 241자 이상) / duration 범위·타입 오류 |
 | 409 | 다른 생성이 진행 중 (생성은 한 번에 하나만) |
 | 413 | 요청 본문이 64KB 초과 |
 | 503 | `mrt` CLI를 찾지 못함 |

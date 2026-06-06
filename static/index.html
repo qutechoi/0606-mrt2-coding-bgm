@@ -10,8 +10,8 @@
   <main class="shell">
     <section class="hero">
       <p class="eyebrow">Magenta RealTime 2 · mrt2_small · local app</p>
-      <h1>프롬프트를 입력하면<br />10초 코딩 BGM 루프를 생성합니다.</h1>
-      <p class="desc">Google Magenta RealTime 2의 <code>mrt2_small</code> 모델을 로컬 <code>mrt mlx generate</code> CLI로 호출하고, 생성된 오디오를 바로 재생/저장합니다.</p>
+      <h1>프롬프트를 입력하면<br />코딩 BGM 루프를 생성합니다.</h1>
+      <p class="desc">Google Magenta RealTime 2의 <code>mrt2_small</code> 모델을 로컬 <code>mrt mlx generate</code> CLI로 호출하고, 10–60초 길이로 생성된 오디오를 바로 재생/저장합니다.</p>
     </section>
 
     <section class="panel">
@@ -19,6 +19,8 @@
       <label for="prompt">BGM 프롬프트</label>
       <textarea id="prompt" maxlength="240" rows="4">lofi coding beat with soft piano and warm vinyl texture</textarea>
       <div class="samples" id="samples"></div>
+      <label id="duration-label">길이</label>
+      <div class="durations" id="durations" role="group" aria-labelledby="duration-label"></div>
       <button id="generate">Generate 10s BGM</button>
       <pre id="log"></pre>
       <div class="player hidden" id="player">

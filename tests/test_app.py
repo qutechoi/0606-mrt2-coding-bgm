@@ -77,6 +77,33 @@ class TestValidatePrompt(unittest.TestCase):
         self.assertIsNone(prompt)
 
 
+class TestValidateDuration(unittest.TestCase):
+    def test_none_uses_server_default(self):
+        duration, err = app.validate_duration(None)
+        self.assertEqual(duration, app.DURATION_SECONDS)
+        self.assertEqual(err, "")
+
+    def test_int_and_float_accepted(self):
+        self.assertEqual(app.validate_duration(30)[0], 30.0)
+        self.assertEqual(app.validate_duration(12.5)[0], 12.5)
+
+    def test_non_number_rejected(self):
+        # bool은 int의 서브클래스지만 duration으로는 거부되어야 한다
+        for raw in ("30", True, False, [30], {"seconds": 30}):
+            with self.subTest(raw=raw):
+                duration, err = app.validate_duration(raw)
+                self.assertIsNone(duration)
+                self.assertTrue(err)
+
+    def test_out_of_range_rejected(self):
+        self.assertIsNone(app.validate_duration(app.MIN_DURATION_SECONDS - 0.1)[0])
+        self.assertIsNone(app.validate_duration(app.MAX_DURATION_SECONDS + 0.1)[0])
+
+    def test_boundary_values_accepted(self):
+        self.assertEqual(app.validate_duration(app.MIN_DURATION_SECONDS)[0], app.MIN_DURATION_SECONDS)
+        self.assertEqual(app.validate_duration(app.MAX_DURATION_SECONDS)[0], app.MAX_DURATION_SECONDS)
+
+
 class TestMagentaHome(unittest.TestCase):
     def test_env_override(self):
         home = app.magenta_home({"MAGENTA_HOME": "/tmp/custom"})

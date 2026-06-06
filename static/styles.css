@@ -16,6 +16,9 @@ textarea { width: 100%; resize: vertical; min-height: 120px; border: 1px solid r
 textarea:focus { border-color: rgba(125,243,199,.75); }
 .samples { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 20px; }
 .sample { border: 1px solid rgba(255,255,255,.13); border-radius: 999px; background: rgba(255,255,255,.06); color: #d6e1f3; padding: 9px 12px; cursor: pointer; }
+.durations { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
+.duration { border: 1px solid rgba(255,255,255,.13); border-radius: 999px; background: rgba(255,255,255,.06); color: #d6e1f3; padding: 9px 16px; cursor: pointer; font: inherit; }
+.duration.active { background: linear-gradient(135deg, #7df3c7, #8ea7ff); color: #061018; font-weight: 800; border-color: transparent; }
 #generate { width: 100%; border: 0; border-radius: 20px; background: linear-gradient(135deg, #7df3c7, #8ea7ff); color: #061018; font-weight: 900; font-size: 18px; padding: 17px 20px; cursor: pointer; }
 #generate:disabled { opacity: .55; cursor: wait; }
 pre { white-space: pre-wrap; overflow: auto; max-height: 320px; margin: 20px 0 0; padding: 16px; border-radius: 18px; background: #05070c; color: #cbd7ea; font-size: 13px; line-height: 1.55; }
