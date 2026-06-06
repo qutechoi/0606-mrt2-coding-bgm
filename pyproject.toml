@@ -1,0 +1,10 @@
+[project]
+name = "mrt2-coding-bgm-studio"
+version = "0.1.0"
+description = "Local web app that wraps Magenta RealTime 2 mrt2_small to generate 10-second coding BGM loops."
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "MIT" }
+
+[project.optional-dependencies]
+magenta = ["magenta-rt[mlx]"]

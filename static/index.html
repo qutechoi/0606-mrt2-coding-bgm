@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MRT2 Coding BGM Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">Magenta RealTime 2 · mrt2_small · local app</p>
+      <h1>프롬프트를 입력하면<br />10초 코딩 BGM 루프를 생성합니다.</h1>
+      <p class="desc">Google Magenta RealTime 2의 <code>mrt2_small</code> 모델을 로컬 <code>mrt mlx generate</code> CLI로 호출하고, 생성된 오디오를 바로 재생/저장합니다.</p>
+    </section>
+
+    <section class="panel">
+      <div class="status" id="status">환경 확인 중…</div>
+      <label for="prompt">BGM 프롬프트</label>
+      <textarea id="prompt" maxlength="240" rows="4">lofi coding beat with soft piano and warm vinyl texture</textarea>
+      <div class="samples" id="samples"></div>
+      <button id="generate">Generate 10s BGM</button>
+      <pre id="log"></pre>
+      <div class="player hidden" id="player">
+        <h2>생성 결과</h2>
+        <audio id="audio" controls loop></audio>
+        <a id="download" download>오디오 저장</a>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
